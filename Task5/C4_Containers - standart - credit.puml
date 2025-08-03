@@ -1,0 +1,60 @@
+@startuml containers - standart - MVP
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Диаграмма контейнеров для MVP заявок на кредит онлайн банка Стандарт
+
+Person(user, "Пользователь", "Клиент банка.")
+Person(office_manager, "Менеджер фронт-офиса", "Менеджер отделения банка.")
+Person(credit_manager, "Кредитный менеджер", "Менеджер отдела кредитования.")
+Container(site, "WebApplication", "PHP / React.js", "Сайт банка.")
+Container(online_bank, "WebApplication", "asp.net mvc", "Интернет-банк")
+ContainerDb(online_bank_db, "Database", "MsSql", "База данных интернет-банка")
+Container(abs, "WebApplication", "Delphi", "АБС")
+ContainerDb(abs_db, "Database", "Oracle", "База данных АБС")
+Container(sms_gateway, "WebApplication", "dotnet", "Смс-шлюз")
+Container(api_gateway, "WebApplication", "dotnet", "Апи гейтвей")
+Container_Ext(telecom_operator, "Телеком-оператор", "Отправка смс.")
+Container(credit_line, "Кредитный конвейер", "Camunda / Java", "Система для работы кредитных менеджеров.")
+ContainerDb(credit_line_db, "Database", "Oracle", "База данных кредитного конвейера.")
+Container(scoring_system, "Система скоринга", "Python / Flask", "Система для оценки платежеспособности клиентов.")
+ContainerDb(scoring_system_db, "Database", "PostgreSQL", "База данных системы скоринга.")
+Container(credit_history_board, "Бюро кредитных историй", "Внешняя система данных по платежам клиента.")
+ContainerQueue(credit_applications_queue, "kafka", "Очередь заявок на выдачу кредитов.")
+ContainerQueue(user_scoring_queue, "kafka", "Очередь пользователей на оценку.")
+ContainerQueue(user_payments_queue, "kafka", "Очередь данных о платежах клиентов.")
+ContainerQueue(payment_numbers_queue, "kafka", "Очередь данных о номерах платежей по договорам.")
+ContainerQueue(auto_scoring_applications_queue, "kafka", "Очередь предодобренных предложений по кредитам.")
+
+Rel(user, site, "Просмотр доступных предложений", "HTTPS")
+Rel(site, api_gateway, "Создание заявки", "JSON/HTTPS")
+Rel(user, online_bank, "Просмотр персональных предложений, созданние заявки", "HTTPS")
+Rel(user, office_manager, "Идентификация")
+Rel(office_manager, abs, "Загрузка документов / создание заявки", "FTP")
+BiRel(credit_manager, credit_line, "Передача заявок")
+BiRel(credit_line, credit_line_db, "Сохранение/загрузка", "TCP/IP")
+Rel(scoring_system, credit_history_board, "Запрос истории платежей", "JSON/HTTPS")
+BiRel(scoring_system, scoring_system_db, "Сохранение/загрузка", "TCP/IP")
+BiRel(online_bank, online_bank_db, "Сохранение/загрузка", "TCP/IP")
+BiRel(abs, abs_db, "Сохранение/загрузка", "TCP/IP")
+Rel(abs, sms_gateway, "Отправка смс", "JSON/HTTPS")
+Rel(sms_gateway, telecom_operator, "Отправка смс", "JSON/HTTPS")
+Rel(online_bank, api_gateway, "Создание заявки", "JSON/HTTPS")
+Rel(api_gateway, abs, "Создание заявки", "JSON/HTTPS")
+
+BiRel(abs, credit_applications_queue, "Передача заявок на кредит", "TCP/IP")
+BiRel(credit_applications_queue, credit_line, "Передача заявок на кредит", "TCP/IP")
+
+BiRel(credit_line, user_scoring_queue, "Оценка платежеспособности", "TCP/IP")
+BiRel(user_scoring_queue, scoring_system, "Оценка платежеспособности", "TCP/IP")
+
+Rel(abs, user_payments_queue, "Передача платежей по кредитам", "TCP/IP")
+Rel(user_payments_queue, scoring_system, "Передача платежей по кредитам", "TCP/IP")
+
+Rel(credit_line, payment_numbers_queue, "Передача номеров платежей к кредитным договорам", "TCP/IP")
+Rel(payment_numbers_queue, scoring_system, "Передача номеров платежей к кредитным договорам", "TCP/IP")
+
+Rel(abs, auto_scoring_applications_queue, "Предодобренные заявки по кредитам", "TCP/IP")
+Rel(auto_scoring_applications_queue, online_bank, "Предодобренные заявки по кредитам", "TCP/IP")
+
+
+@enduml

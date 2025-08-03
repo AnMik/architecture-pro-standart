@@ -1,0 +1,41 @@
+@startuml containers - standart - MVP
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Диаграмма контейнеров для MVP открытия депозитов онлайн банка Стандарт
+
+Person(user, "Пользователь", "Клиент банка.")
+Person(contact_center_manager, "Менеджер кол-центра", "Пользователь системы кол-центра.")
+Person(debit_manager, "Дебитный менеджер", "Менеджер отдела дебитования.")
+Person(credit_manager, "Кредитный менеджер", "Менеджер отдела кредитования.")
+Person(office_manager, "Менеджер фронт-офиса", "Менеджер отделения банка.")
+
+Container(site, "WebApplication", "PHP / React.js", "Сайт банка.")
+Container(online_bank, "WebApplication", "asp.net mvc", "Интернет-банк")
+Container(abs, "WebApplication", "Delphi", "АБС")
+Container(sms_gateway, "WebApplication", "dotnet", "Смс-шлюз")
+Container(api_gateway, "WebApplication", "dotnet", "Апи гейтвей")
+Container(contact_center_system, "WebApplication", "Java Spring Boot / React.js", "Система кол-центра")
+Container_Ext(telecom_operator, "Телеком-оператор", "Отправка смс")
+ContainerDb(online_bank_db, "Database", "MsSql", "База данных интернет-банка")
+ContainerDb(abs_db, "Database", "Oracle", "База данных АБС")
+ContainerDb(contact_center_system_db, "Database", "PostgreSQL", "База данных контакт-центра")    
+
+
+Rel(user, site, "Просмотр доступных депозитов")
+Rel(user, online_bank, "Просмотр персональных депозитов, заявка на депозит")
+BiRel(debit_manager, abs, "Обработка заявок, ведение ставок по депозитам")
+BiRel(credit_manager, abs, "Ведение ставок по депозитам")
+BiRel(office_manager, abs, "Загрузка документов, просмотр ставок по депозитам")
+Rel(contact_center_manager, contact_center_system, "Использует")
+Rel(site, contact_center_system, "Заявка на депозит", "JSON/HTTPS")
+Rel(contact_center_system, abs, "Заявки на депозит", "JSON/HTTPS")
+Rel(online_bank, api_gateway, "Создание заявки", "JSON/HTTPS")
+Rel(api_gateway, abs, "Создание заявки", "JSON/HTTPS")
+Rel(abs, sms_gateway, "Отправка смс", "JSON/HTTPS")
+Rel(sms_gateway, telecom_operator, "Отправка смс", "JSON/HTTPS")
+BiRel(online_bank, online_bank_db, "Сохранение/загрузка", "TCP/IP")
+BiRel(contact_center_system, contact_center_system_db, "Сохранение/загрузка", "TCP/IP")
+BiRel(abs, abs_db, "Сохранение/загрузка", "TCP/IP")
+
+
+@enduml

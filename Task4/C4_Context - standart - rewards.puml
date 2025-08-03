@@ -1,0 +1,24 @@
+@startuml context - standart - MVP
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title Диаграмма контекста для MVP передачи ставок в кол-центры банка Стандарт
+
+Person(user, "Пользователь", "Клиент банка.")
+Person(contact_center_manager, "Менеджер кол-центра", "Пользователь системы кол-центра.")
+Person(partner_contact_center_manager, "Менеджер партнерского кол-центра", "Пользователь системы партнерского кол-центра.")
+Person(credit_manager, "Кредитный менеджер", "Менеджер отдела кредитования.")
+System(site, "Сайт банка", "Сайт банка.")
+System(abs, "АБС", "Автоматизированная банковская система (ядро).")
+System(contact_center_system, "Система кол-центра", "Бэкенд для работы кол-центра.")
+System(partner_contact_center_system, "Система кол-центра", "Бэкенд для работы кол-центра.")
+
+BiRel(user, contact_center_manager, "Консультация")
+BiRel(contact_center_manager, contact_center_system, "Просмотр, сохранение ставок")
+BiRel(user, partner_contact_center_manager, "Консультация")
+BiRel(partner_contact_center_manager, partner_contact_center_system, "Просмотр, сохранение ставок")
+Rel(user, site, "Просмотр доступных депозитов")
+Rel(credit_manager, abs, "Ведение ставок по депозитам")
+Rel(abs, contact_center_manager, "Отправка новых ставок")
+Rel(abs, partner_contact_center_system, "Отправка новых ставок")
+
+@enduml
