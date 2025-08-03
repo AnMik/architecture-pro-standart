@@ -1,0 +1,32 @@
+@startuml containers - standart - MVP
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Диаграмма контейнеров для MVP передачи ставок в кол-центры банка Стандарт
+
+Person(user, "Пользователь", "Клиент банка.")
+Person(contact_center_manager, "Менеджер кол-центра", "Пользователь системы кол-центра.")
+Person(partner_contact_center_manager, "Менеджер партнерского кол-центра", "Пользователь системы партнерского кол-центра.")
+Person(credit_manager, "Кредитный менеджер", "Менеджер отдела кредитования.")
+Container(site, "WebApplication", "PHP / React.js", "Сайт банка.")
+Container(abs, "WebApplication", "Delphi", "АБС")
+Container(contact_center_system, "WebApplication", "Java Spring Boot / React.js", "Система кол-центра")
+Container(mail_server, "MailServer", "Почтовый сервер")
+Container_Ext(partner_contact_center_system, "WebApplication", "Система партнерсского кол-центра")
+ContainerDb(abs_db, "Database", "Oracle", "База данных АБС")
+ContainerDb(contact_center_system_db, "Database", "PostgreSQL", "База данных кол-центра")    
+ContainerDb_Ext(partner_contact_center_system_db, "Database", "База данных партнерского кол-центра")    
+
+Rel(user, site, "Просмотр доступных депозитов")
+BiRel(user, contact_center_manager, "Консультация")
+BiRel(contact_center_manager, contact_center_system, "Просмотр, сохранение ставок")
+BiRel(user, partner_contact_center_manager, "Консультация")
+BiRel(partner_contact_center_manager, partner_contact_center_system, "Просмотр, сохранение ставок")
+Rel(credit_manager, abs, "Ведение ставок по депозитам")
+Rel(abs, mail_server, "Отправка новых ставок")
+Rel(mail_server, contact_center_manager, "Отправка новых ставок")
+Rel(mail_server, partner_contact_center_manager, "Отправка новых ставок")
+BiRel(abs, abs_db, "Сохранение/загрузка", "TCP/IP")
+BiRel(contact_center_system, contact_center_system_db, "Сохранение/загрузка", "TCP/IP")
+BiRel(partner_contact_center_system, partner_contact_center_system_db, "Сохранение/загрузка", "TCP/IP")
+
+@enduml
